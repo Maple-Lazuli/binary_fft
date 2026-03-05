@@ -8,25 +8,19 @@ use palette::{LinSrgb, Gradient};
 
 #[derive(Parser)]
 struct Args {
-    /// Input binary file
     input: String,
 
-    /// Output PNG file
     output: String,
 
-    /// FFT window size
     #[arg(short, long, default_value_t = 1024)]
     window: usize,
 
-    /// Hop size (default = window / 2)
     #[arg(short = 'p', long)]
     hop: Option<usize>,
 
-    /// Maximum image width (prevents huge images)
     #[arg(long, default_value_t = 3000)]
     max_width: usize,
 
-    /// Number of bytes to read per disk chunk
     #[arg(long, default_value_t = 4096)]
     chunk_size: usize,
 }
@@ -46,7 +40,6 @@ fn main() {
     let metadata = file.metadata().unwrap();
     let file_size = metadata.len() as usize;
 
-    // Estimate total FFT frames
     let estimated_frames = file_size / hop;
     let stride = if estimated_frames > args.max_width {
         estimated_frames / args.max_width
@@ -109,7 +102,6 @@ fn main() {
     let width = spectrogram.len();
     println!("Final image size: {} x {}", width, height);
 
-    // Find min/max for normalization
     let mut min = f32::MAX;
     let mut max = f32::MIN;
     for col in &spectrogram {
@@ -120,7 +112,6 @@ fn main() {
     }
     let range = max - min;
 
-    // Prepare Viridis gradient
     let viridis = Gradient::new(vec![
         LinSrgb::new(0.267,0.004,0.329),
         LinSrgb::new(0.283,0.141,0.458),
